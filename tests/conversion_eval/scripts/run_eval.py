@@ -18,6 +18,7 @@ import re
 import subprocess
 import sys
 import textwrap
+import time
 import unicodedata
 import urllib.parse
 import urllib.request
@@ -232,16 +233,32 @@ def read_bytes_if_match(path: Path, expected_sha: str | None) -> bytes | None:
 
 
 def download_remote_source(raw_base_url: str, source: str) -> bytes:
-    url = f"{raw_base_url.rstrip('/')}/{urllib.parse.quote(source, safe='/')}"
-    try:
-        with urllib.request.urlopen(url, timeout=300) as response:
-            return response.read()
-    except Exception as exc:
-        raise RuntimeError(
-            f"Failed to download benchmark fixture from {url}: {exc}. "
-            "Check network access, or pass --benchmark-root pointing at a local "
-            "checkout of the benchmark repository."
-        ) from exc
+    quoted = urllib.parse.quote(source, safe="/")
+    urls = [f"{raw_base_url.rstrip('/')}/{quoted}"]
+    marker = "raw.githubusercontent.com/"
+    if marker in raw_base_url:
+        rest = raw_base_url.rstrip("/").split(marker, 1)[1]
+        parts = rest.split("/", 2)
+        if len(parts) == 3:
+            owner, repo, ref = parts
+            urls.append(f"https://github.com/{owner}/{repo}/raw/{ref}/{quoted}")
+    attempts = 5
+    last_exc: Exception | None = None
+    for attempt in range(attempts):
+        url = urls[attempt % len(urls)]
+        try:
+            with urllib.request.urlopen(url, timeout=300) as response:
+                return response.read()
+        except Exception as exc:
+            last_exc = exc
+            if attempt + 1 < attempts:
+                time.sleep(min(2 ** attempt, 8))
+    url = urls[(attempts - 1) % len(urls)]
+    raise RuntimeError(
+        f"Failed to download benchmark fixture from {url}: {last_exc}. "
+        "Check network access, or pass --benchmark-root pointing at a local "
+        "checkout of the benchmark repository."
+    ) from last_exc
 
 
 def sync_sources(benchmark_root: Path | None = None) -> list[dict[str, str]]:

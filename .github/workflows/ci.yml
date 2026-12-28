@@ -210,6 +210,12 @@ jobs:
             }
           }
 
+      - name: Restore conversion eval fixture cache
+        uses: actions/cache@v4
+        with:
+          path: _build/conversion-eval-cache
+          key: ${{ runner.os }}-conversion-eval-${{ hashFiles('tests/conversion_eval/fixtures/source_manifest.json') }}
+
       - name: Conversion eval
         shell: pwsh
         run: python tests/conversion_eval/scripts/run_eval.py run
