@@ -227,3 +227,12 @@ test "strip failure wrappers unwraps nested envelopes" {
   let nested = "Failure(a FAILED: Failure(b FAILED: inner message))"
   inspect(strip_failure_wrappers(nested), content="inner message")
 }
+
+///|
+test "strip failure wrappers handles current compiler Failure: format" {
+  let wrapped = "Failure: src/engine/engine.mbt:10:1-10:5@hnlyxiaobing/moonbitmark FAILED: Error: ConversionFailed\n  Message: Failure: src/formats/docx/converter.mbt:20:2-20:4@hnlyxiaobing/moonbitmark FAILED: Failed to open DOCX file as ZIP archive"
+  inspect(
+    strip_failure_wrappers(wrapped),
+    content="Error: ConversionFailed\n  Message: Failed to open DOCX file as ZIP archive",
+  )
+}

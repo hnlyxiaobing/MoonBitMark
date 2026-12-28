@@ -27,7 +27,58 @@ fn strip_failure_wrappers(text : String) -> String {
       None => break
     }
   }
-  result
+  // 新版工具链的 Error 显示格式为 `Failure: <location> FAILED: <message>`，
+  // 旧格式的括号包裹已不存在，需要按位置前缀剥离。
+  strip_failed_locations(strip_failure_prefixes(result))
+}
+
+///|
+fn strip_failure_prefixes(text : String) -> String {
+  let sb = StringBuilder()
+  for part in text.split("Failure: ") {
+    sb.write_stringview(part)
+  }
+  sb.to_string()
+}
+
+///|
+fn strip_failed_locations(text : String) -> String {
+  let marker = " FAILED: "
+  let parts = text.split(marker).to_array()
+  if parts.length() <= 1 {
+    return text
+  }
+  let sb = StringBuilder()
+  let last_index = parts.length() - 1
+  for index, part in parts {
+    if index == last_index {
+      sb.write_stringview(part)
+    } else {
+      let cut = last_whitespace_index(part)
+      let token = if cut >= 0 { part[cut + 1:] } else { part }
+      if token.contains(".mbt:") {
+        if cut >= 0 {
+          sb.write_stringview(part[:cut + 1])
+        }
+      } else {
+        sb.write_stringview(part)
+        sb.write_string(marker)
+      }
+    }
+  }
+  sb.to_string()
+}
+
+///|
+fn last_whitespace_index(text : StringView) -> Int32 {
+  let mut last = -1
+  for separator in [" ", "\n", "\r", "\t"] {
+    match text.rev_find(separator) {
+      Some(index) => if index > last { last = index }
+      None => ()
+    }
+  }
+  last
 }
 
 ///|

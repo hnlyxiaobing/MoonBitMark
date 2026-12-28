@@ -3,6 +3,7 @@ import {
   "hnlyxiaobing/moonbitmark/src/capabilities/ocr",
   "hnlyxiaobing/moonbitmark/src/semantic",
   "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/os_error",
   "moonbitlang/core/debug",
   "moonbitlang/core/encoding/utf8",
 }
