@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "hnlyxiaobing/moonbitmark/src/mcp/transport/http"
 
 import {
@@ -16,7 +16,7 @@ pub fn default_mcp_http_port() -> Int32
 pub(all) struct McpHttpServer {
   config : McpHttpServerConfig
   dispatcher : @handler.McpDispatcher
-  server : @moonbitlang/async/http.Server
+  server : @moonbitlang/core/async/http.Server
 }
 pub async fn McpHttpServer::new(McpHttpServerConfig) -> Self
 pub async fn McpHttpServer::run(Self) -> Unit

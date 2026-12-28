@@ -1,0 +1,21 @@
+// Generated file, DON'T EDIT IT
+package "hnlyxiaobing/moonbitmark/third_party/mbtpdf/codec/pdfflate"
+
+// Values
+
+// Errors
+pub suberror FlateError {
+  Error(String, String)
+}
+
+// Types and methods
+pub struct PdfFlate {
+  unit : Unit
+}
+pub fn PdfFlate::compress(Self, level? : Int32, header? : Bool, (Array[Byte]) -> Int32, (Array[Byte], Int32) -> Unit) -> Unit
+pub fn PdfFlate::new() -> Self
+pub fn PdfFlate::uncompress(Self, header? : Bool, (Array[Byte]) -> Int32, (Array[Byte], Int32) -> Unit) -> Unit raise FlateError
+
+// Type aliases
+
+// Traits

@@ -4,6 +4,5 @@
 
 ///|
 pub async fn resolve_python() -> (String, Array[String])? {
-  @async.pause()
   None
 }

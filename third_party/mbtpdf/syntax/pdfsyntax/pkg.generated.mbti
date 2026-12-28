@@ -1,0 +1,48 @@
+// Generated file, DON'T EDIT IT
+package "hnlyxiaobing/moonbitmark/third_party/mbtpdf/syntax/pdfsyntax"
+
+import {
+  "hnlyxiaobing/moonbitmark/third_party/mbtpdf/core/pdf",
+  "hnlyxiaobing/moonbitmark/third_party/mbtpdf/core/pdfio",
+  "hnlyxiaobing/moonbitmark/third_party/mbtpdf/syntax/pdftoken",
+  "moonbitlang/core/ref",
+}
+
+// Values
+pub fn find_eof(@pdfio.Input) -> Unit raise
+
+pub fn lex_comment(@pdfio.Input) -> @pdftoken.Token raise
+
+pub fn lex_dictionary(Bool, @pdfio.Input) -> Array[@pdftoken.Token] raise
+
+pub fn lex_hexstring(@pdfio.Input) -> @pdftoken.Token raise
+
+pub fn lex_keyword(@pdfio.Input) -> @pdftoken.Token raise
+
+pub fn lex_name(@pdfio.Input) -> @pdftoken.Token raise
+
+pub fn lex_next(@ref.Ref[Int32], @ref.Ref[Int32], Bool, @pdfio.Input, Array[@pdftoken.Token], Bool, (Int32) -> Array[@pdftoken.Token] raise) -> @pdftoken.Token
+
+pub fn lex_number(@pdfio.Input) -> @pdftoken.Token raise
+
+pub fn lex_object_at(Bool, @pdfio.Input, Bool, (Int32) -> Array[@pdftoken.Token] raise) -> Array[@pdftoken.Token] raise
+
+pub fn lex_stream(@pdfio.Input, Array[@pdftoken.Token], (Int32) -> Array[@pdftoken.Token] raise, Bool) -> @pdftoken.Token raise
+
+pub fn lex_stream_data(@pdfio.Input, Int32, Bool) -> @pdftoken.Token raise
+
+pub fn lex_string(@pdfio.Input) -> @pdftoken.Token raise
+
+pub fn parse(Array[@pdftoken.Token], failure_is_ok? : Bool) -> (Int32, @pdf.PdfObject) raise
+
+pub fn parse_single_object(String) -> @pdf.PdfObject raise
+
+pub fn string_of_lexeme(@pdftoken.Token) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,25 @@
+// Generated file, DON'T EDIT IT
+package "hnlyxiaobing/moonbitmark/third_party/mbtpdf/font/pdfstandard14"
+
+import {
+  "hnlyxiaobing/moonbitmark/third_party/mbtpdf/font/pdffont",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct PdfStandard14 {
+  unit : Unit
+}
+pub fn PdfStandard14::afm_data(Self, @pdffont.StandardFont) -> (Map[String, String], Map[Int32, Int32], Map[(Int32, Int32), Int32], Map[String, Int32]) raise
+pub fn PdfStandard14::baseline_adjustment(Self, @pdffont.StandardFont) -> Int32
+pub fn PdfStandard14::flags_of_standard_font(Self, @pdffont.StandardFont) -> Int32
+pub fn PdfStandard14::new() -> Self
+pub fn PdfStandard14::stemv_of_standard_font(Self, @pdffont.StandardFont) -> Int32
+pub fn PdfStandard14::textwidth(Self, Bool, @pdffont.Encoding, @pdffont.StandardFont, String) -> Int32 raise
+
+// Type aliases
+
+// Traits

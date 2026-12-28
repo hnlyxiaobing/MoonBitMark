@@ -1,12 +1,12 @@
 import {
   "hnlyxiaobing/moonbitmark/src/ast",
   "hnlyxiaobing/moonbitmark/src/core",
-  "moonbitlang/async",
-  "moonbitlang/async/http",
-  "moonbitlang/async/io",
+  "moonbitlang/core/async/http",
 }
 
-warnings = "-29"
+// -29/-67: 平台专属文件与跨平台 async 签名保留
+
+warnings = "-29-67"
 
 options(
   targets: {

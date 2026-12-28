@@ -1,0 +1,6 @@
+import {
+  "hnlyxiaobing/moonbitmark/third_party/mbtpdf/core/pdfio",
+  "moonbitlang/core/random",
+}
+
+warnings = "-all"

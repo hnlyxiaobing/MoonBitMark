@@ -1,0 +1,36 @@
+// Generated file, DON'T EDIT IT
+package "hnlyxiaobing/moonbitmark/third_party/mbtpdf/core/pdfe"
+
+import {
+  "moonbitlang/core/ref",
+}
+
+// Values
+pub fn debug(String) -> Unit
+
+pub fn log(String) -> Unit
+
+pub let logger : @ref.Ref[(String) -> Unit]
+
+pub let quiet : @ref.Ref[Bool]
+
+pub let read_debug : @ref.Ref[Bool]
+
+pub fn warn(String) -> Unit
+
+pub fn[T] with_logger((String) -> Unit, () -> T raise) -> T raise
+
+pub async fn[T] with_logger_async((String) -> Unit, async () -> T) -> T
+
+pub fn[T] with_silenced_logs(() -> T raise) -> T raise
+
+pub async fn[T] with_silenced_logs_async(async () -> T) -> T
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+pub type Logger = (String) -> Unit
+
+// Traits

@@ -162,7 +162,14 @@ async fn run_bridge(
       stderr_path,
       create_mode=@fs.CreateOrTruncate,
     )
-    Ok(@process.run(program, run_args, stderr~))
+    let run_result = Ok(@process.run(program, run_args, stderr=Shared(stderr))) catch {
+      err => Err(err)
+    }
+    stderr.close()
+    match run_result {
+      Ok(result) => Ok(result.exit_code)
+      Err(err) => Err(err)
+    }
   } catch {
     err => Err(err)
   }
@@ -291,20 +298,7 @@ async fn cleanup_file(path : String) -> Unit {
 
 ///|
 async fn read_utf8_file(path : String) -> String {
-  let file = @fs.open(path, mode=ReadOnly)
-  let buffer = Buffer()
-  while true {
-    let chunk : FixedArray[Byte] = FixedArray::make(4096, b'\x00')
-    let read = file.read(chunk)
-    if read == 0 {
-      break
-    }
-    for i in 0..<read {
-      buffer.write_byte(chunk[i])
-    }
-  }
-  file.close()
-  @utf8.decode(buffer.to_bytes())
+  @utf8.decode(@fs.read_binary(path))
 }
 
 ///|

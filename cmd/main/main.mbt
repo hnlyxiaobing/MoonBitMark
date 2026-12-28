@@ -79,7 +79,7 @@ struct CliOptions {
 
 ///|
 fn print_usage() -> Unit {
-  println("MoonBitMark v0.4.6 - File to Markdown Converter")
+  println("MoonBitMark v0.6.0 - File to Markdown Converter")
   println("")
   println("Usage: mbd [options] <input> [output_file]")
   println("")
@@ -444,14 +444,7 @@ async fn emit_output(output : String, path : String?) -> Unit {
   match path {
     Some(file_path) => {
       @engine.ensure_parent_directory(file_path)
-      let file = @fs.open(
-        file_path,
-        mode=WriteOnly,
-        create_mode=@fs.CreateOrTruncate,
-      )
-      let bytes = @utf8.encode(output)
-      file.write(bytes)
-      file.close()
+      @fs.write_text(file_path, output)
     }
     None => println(output)
   }

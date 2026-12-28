@@ -204,19 +204,21 @@ async fn validate_interpreter(
   let args = prefix_args.copy()
   args.push("--version")
   try {
-    let (exit_code, stdout, stderr) = @process.collect_output(
+    let result = @process.run(
       program,
       args,
       no_console_window=true,
+      stdout=Collect,
+      stderr=Collect,
     )
-    if exit_code != 0 {
+    if result.exit_code != 0 {
       return false
     }
-    let stdout_text = stdout.text() catch { _ => "" }
+    let stdout_text = result.stdout_text() catch { _ => "" }
     let output = if stdout_text.trim() != "" {
       stdout_text
     } else {
-      stderr.text() catch {
+      result.stderr_text() catch {
         _ => ""
       }
     }

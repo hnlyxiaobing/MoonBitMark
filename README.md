@@ -104,11 +104,11 @@ mbd report.docx out\x.md   # 显式输出，忽略默认目录
 
 ## 作为依赖使用（mooncakes）
 
-`moon.mod` 中声明依赖（版本要求 `>= 0.4.4`）：
+`moon.mod` 中声明依赖（版本要求 `>= 0.6.0`）：
 
 ```toml
 import {
-  "hnlyxiaobing/moonbitmark@0.4.6",
+  "hnlyxiaobing/moonbitmark@0.6.0",
 }
 ```
 
@@ -117,7 +117,6 @@ import {
 ```toml
 import {
   "hnlyxiaobing/moonbitmark/src/engine",
-  "moonbitlang/async",
 }
 
 supported_targets = "native"
@@ -134,12 +133,13 @@ async fn main raise {
 
 注意：
 
-- **版本要求 `>= 0.4.4`**：0.3.0–0.4.3 的 PDF 支持依赖 registry 版
-  `bobzhang/mbtpdf@0.1.2`，该版本使用了当前工具链已移除的 `@strconv` API，
-  消费者侧 `moon check` 会直接失败（实测 7 个错误）。详见
-  [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md)。
-- 使用 `async fn main` 时必须**直接**声明 `moonbitlang/async` 依赖：模块间的传递
-  依赖不能被本包直接导入（否则报 "its containing module is not imported by ..."）。
+- **版本要求 `>= 0.6.0`**：0.6.0 起不再依赖外部 `moonbitlang/async@0.22.7` 与
+  `bobzhang/mbtpdf@0.2.0`，async 运行时/文件/进程/HTTP API 全部迁到当前工具链自带的
+  `moonbitlang/core/async`，PDF 依赖改为内联的最小 `third_party/mbtpdf` 子集。
+  0.3.0–0.4.3 的历史编译问题详见 [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md)。
+- `async fn main` 与 `moonbitlang/core/async` 随工具链提供；若代码中直接使用
+  `@async.*` 或 `async test`，在 `moon.pkg` 中导入 `moonbitlang/core/async` 即可，
+  不需要再在 `moon.mod` 中声明外部 async 依赖。
 - `src/engine` 等包为 native-only，消费者侧需以 `--target native` 构建。
 
 ## CLI 选项
@@ -188,6 +188,9 @@ src/
 ├── python/           Python 解释器解析与 bridge 脚本定位
 ├── semantic/         Section tree / role / provenance 派生层
 └── xml/              纯 MoonBit XML parser
+
+third_party/
+└── mbtpdf/           内联的最小 PDF 解析子集（Apache-2.0，已适配最新工具链）
 
 cmd/
 ├── main/             CLI 入口
@@ -247,7 +250,7 @@ powershell -ExecutionPolicy Bypass -File tests/ocr/pdf_ocr_force_smoke.ps1
 - CLI 是当前主公共入口。
 - DOCX、PPTX、XLSX、EPUB 的容器解析依赖仓库内的 `libzip + xml`。
 - OCR 是可选能力，依赖 `scripts/ocr/bridge.py` 和可用 backend；Python 解释器经 `src/python/` 的 resolver 显式解析（可用 `MOONBITMARK_PYTHON` 覆盖）。
-- PDF 主路径使用 registry 依赖 `bobzhang/mbtpdf@0.2.0`（词距感知抽取在本仓库实现），必要时可按页触发 OCR fallback，并把恢复页信息写回 metadata / diagnostics / eval；当前已补到页级恢复、linewise normalization 和一类常见 OCR 空格分列表格重建。
+- PDF 主路径使用内联的 `third_party/mbtpdf` 最小子集（词距感知抽取在本仓库实现），必要时可按页触发 OCR fallback，并把恢复页信息写回 metadata / diagnostics / eval；当前已补到页级恢复、linewise normalization 和一类常见 OCR 空格分列表格重建。
 - MCP 仍是实验性接口，默认以本地 STDIO 或 loopback HTTP 使用为前提。
 - Windows native release 构建依赖 MSVC；`scripts/build.bat` 自动探测 vcvars64（可用 `MOONBITMARK_VCVARS64` 覆盖）。
 

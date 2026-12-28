@@ -338,10 +338,10 @@ fn CfbArchive::read_fat_chain(
     }
     let end = cfb_imin(off + self.sector_size, self.data.length())
     if size < 0 {
-      buf.write_bytes(self.data[off:end])
+      buf.write_bytesview(self.data[off:end])
     } else {
       let take = cfb_imin(remaining, end - off)
-      buf.write_bytes(self.data[off:off + take])
+      buf.write_bytesview(self.data[off:off + take])
       remaining = remaining - take
     }
   }
@@ -377,7 +377,7 @@ fn CfbArchive::read_mini_chain(
     }
     let end = cfb_imin(off + self.mini_sector_size, self.ministream.length())
     let take = cfb_imin(remaining, end - off)
-    buf.write_bytes(self.ministream[off:off + take])
+    buf.write_bytesview(self.ministream[off:off + take])
     remaining = remaining - take
   }
   Some(buf.to_bytes())

@@ -1,5 +1,4 @@
 import {
-  "moonbitlang/async",
   "moonbitlang/core/env",
   "hnlyxiaobing/moonbitmark/src/mcp/handler",
   "hnlyxiaobing/moonbitmark/src/mcp/transport",

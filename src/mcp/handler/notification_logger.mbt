@@ -36,7 +36,7 @@ pub async fn NotificationLogger::log(
       data: @types.String(message),
     }
     let json = notification.to_jsonrpc().to_string()
-    ignore(@stdio.stdout.write(json + "\n") catch { _ => () })
+    ignore(@stdio.stdout.text.write(json + "\n") catch { _ => () })
   }
 }
 

@@ -8,7 +8,7 @@
 ///|
 fn doc_security_bytes(b64 : String) -> Bytes {
   @base64.decode(b64, ignore_whitespace=true) catch {
-    _ => Bytes::new(0)
+    _ => Bytes::make(0, b'\x00')
   }
 }
 

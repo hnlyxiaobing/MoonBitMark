@@ -16,7 +16,7 @@ pub fn StdioTransport::new() -> StdioTransport {
 /// 读取一行 JSON 字符串
 pub async fn StdioTransport::read_line(self : StdioTransport) -> String? {
   ignore(self)
-  match @stdio.stdin.read_until("\n") {
+  match @stdio.stdin.text.read_until("\n") {
     Some(line) => Some(sanitize_input_line(line))
     None => None
   }
@@ -29,7 +29,7 @@ pub async fn StdioTransport::write_line(
   line : String,
 ) -> Unit {
   ignore(self)
-  @stdio.stdout.write(line + "\n")
+  @stdio.stdout.text.write(line + "\n")
 }
 
 ///|

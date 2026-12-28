@@ -70,7 +70,7 @@ src/
 │   ├── text/         # Plain text (.txt)
 │   ├── csv/          # CSV → Markdown tables
 │   ├── json/         # JSON → code blocks
-│   ├── pdf/          # PDF via bobzhang/mbtpdf@0.2.0 registry dep (+ optional bridge/OCR fallback)
+│   ├── pdf/          # PDF via inlined third_party/mbtpdf subset (+ optional bridge/OCR fallback)
 │   ├── html/         # HTML + URL fetching
 │   ├── image/        # Image OCR support
 │   ├── doc/          # Word 97-2003 binary (.doc/.wps) via OLE2/CFB
@@ -85,6 +85,9 @@ src/
 ├── python/           # Python interpreter resolution + bridge script location
 ├── semantic/         # Section tree, role, provenance derivation
 └── xml/              # Pure MoonBit XML parser (SAX-style)
+
+third_party/
+└── mbtpdf/           # Inlined minimal mbtpdf subset (pure MoonBit, patched for latest toolchain)
 
 cmd/
 ├── main/             # CLI entry point
@@ -105,7 +108,7 @@ cmd/
    ```
    import {
      "hnlyxiaobing/moonbitmark/src/core",
-     "moonbitlang/async/fs",
+     "moonbitlang/core/async/fs",
    }
    ```
 
@@ -207,14 +210,16 @@ suberror MyError { NotFound, InvalidInput(String) }
 
 ## Dependencies
 
-- `moonbitlang/async` - File system, HTTP client
-- `bobzhang/mbtpdf` - PDF text extraction, consumed from the registry as
-  `bobzhang/mbtpdf@0.2.0` (0.2.0 fixes the old `@strconv` breakage and drops
-  `text/pdftext`'s reference to the fs adapter chain, so the module passes
-  `moon check` on native and wasm-gc without a vendored copy). Do **not**
-  import upstream's `io/pdfiofs` / `io/pdfreadfs` / `io/pdfwritefs`
-  packages: they are not wasm-gc clean and would break the dual-target
-  gate.
+- No external registry dependencies: `moon.mod` declares no `import` block.
+- Async runtime, filesystem, process, HTTP client/server, stdio and sockets
+  come from the toolchain's `moonbitlang/core/async` family
+  (`moonbitlang/core/async`, `/fs`, `/process`, `/http`, `/io`, `/stdio`,
+  `/socket`). Importing core packages does not require a `moon.mod` entry.
+- PDF text extraction uses the inlined minimal subset under `third_party/mbtpdf`
+  (derived from `bobzhang/mbtpdf@0.2.0`, tests and async imports stripped,
+  `text/pdftext/write.mbt` cascade expression fixed for current toolchain).
+  Do **not** add upstream's `io/pdfiofs` / `io/pdfreadfs` / `io/pdfwritefs`
+  packages: they are not wasm-gc clean and would break the dual-target gate.
 ## Multi-Target Layout
 
 The project's supported runtime is `native` (`preferred_target`). Files that

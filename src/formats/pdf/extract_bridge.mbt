@@ -141,7 +141,14 @@ async fn try_extract_pdf_bridge_pages(file_path : String) -> PdfBridgeResponse {
       stderr_path,
       create_mode=@fs.CreateOrTruncate,
     )
-    Ok(@process.run(program, run_args, stderr~))
+    let run_result = Ok(@process.run(program, run_args, stderr=Shared(stderr))) catch {
+      err => Err(err)
+    }
+    stderr.close()
+    match run_result {
+      Ok(result) => Ok(result.exit_code)
+      Err(err) => Err(err)
+    }
   } catch {
     err => Err(err)
   }

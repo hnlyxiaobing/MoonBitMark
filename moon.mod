@@ -1,11 +1,6 @@
 name = "hnlyxiaobing/moonbitmark"
 
-version = "0.5.1"
-
-import {
-  "moonbitlang/async@0.22.7",
-  "bobzhang/mbtpdf@0.2.0",
-}
+version = "0.6.0"
 
 readme = "README.md"
 

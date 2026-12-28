@@ -70,7 +70,9 @@ pub async fn create_unique_file(
       // Close first: Windows refuses to unlink an open file.
       file.close()
       ignore(@fs.remove(path) catch { _ => () })
-      fail("Failed to write temporary file " + path + ": " + err.to_string())
+      fail(
+        "Failed to write temporary file " + path + ": " + @debug.to_string(err),
+      )
     }
   }
 }

@@ -1,0 +1,211 @@
+///|
+pub struct PdfRead {
+  // Keep IO-read configuration on the instance instead of global `Ref` state.
+  read_debug : Bool
+  error_on_malformed : Bool
+  debug_always_treat_malformed : Bool
+  logger : (String) -> Unit
+}
+
+///|
+pub fn PdfRead::new(
+  read_debug~ : Bool = @pdfe.read_debug.val,
+  error_on_malformed~ : Bool = false,
+  debug_always_treat_malformed~ : Bool = false,
+  logger~ : (String) -> Unit = @pdfe.logger.val,
+) -> PdfRead {
+  { read_debug, error_on_malformed, debug_always_treat_malformed, logger, }
+}
+
+///|
+/// Read a PDF from an input.
+pub fn PdfRead::pdf_of_input(
+  self : PdfRead,
+  revision? : Int32,
+  user_password : String?,
+  owner_password : String?,
+  input : @pdfio.Input,
+) -> @pdf.Pdf raise {
+  read_pdf_internal(self, revision, user_password, owner_password, input, true)
+}
+
+///|
+/// Read a PDF from an input, lazily.
+pub fn PdfRead::pdf_of_input_lazy(
+  self : PdfRead,
+  revision? : Int32,
+  user_password : String?,
+  owner_password : String?,
+  input : @pdfio.Input,
+) -> @pdf.Pdf raise {
+  read_pdf_internal(self, revision, user_password, owner_password, input, false)
+}
+
+///|
+/// Return number of revisions.
+pub fn PdfRead::revisions(self : PdfRead, input : @pdfio.Input) -> Int32 raise {
+  try {
+    let _ = read_pdf_internal(self, Some(-1), None, None, input, false)
+    0
+  } catch {
+    ReadPdfError::Revisions(n) => n
+    err => raise err
+  }
+}
+
+///|
+/// Return encryption method in use.
+pub fn PdfRead::what_encryption(
+  _self : PdfRead,
+  pdf : @pdf.Pdf,
+) -> @pdfcrypt.EncryptionMethod? {
+  if !@pdfcrypt.PdfCrypt::new().is_encrypted(pdf) {
+    return None
+  }
+  let values : Result[
+    (
+      @pdfcryptprimitives.Encryption,
+      String,
+      String,
+      Int32,
+      String,
+      String?,
+      String?,
+    ),
+    Error,
+  ] = try @pdfcrypt.PdfCrypt::new().get_encryption_values(pdf) |> Ok catch {
+    e => Err(e)
+  }
+  match values {
+    Ok((crypt, _, _, _, _, _, _)) => {
+      let metadata = match pdf.lookup_direct("/Encrypt", pdf.trailerdict) {
+        Some(encrypt_dict) =>
+          match pdf.lookup_direct("/EncryptMetadata", encrypt_dict) {
+            Some(Boolean(false)) => false
+            _ => true
+          }
+        None => true
+      }
+      match crypt {
+        ARC4(bits, _) =>
+          match bits {
+            40 => Some(PDF40bit)
+            128 => Some(PDF128bit)
+            _ => None
+          }
+        AESV2 => Some(AES128bit(metadata))
+        AESV3(is_iso) =>
+          if is_iso {
+            Some(AES256bitISO(metadata))
+          } else {
+            Some(AES256bit(metadata))
+          }
+      }
+    }
+    Err(_) => None
+  }
+}
+
+///|
+/// Return list of permissions.
+pub fn PdfRead::permissions(
+  _self : PdfRead,
+  pdf : @pdf.Pdf,
+) -> Array[@pdfcrypt.Permission] {
+  if !@pdfcrypt.PdfCrypt::new().is_encrypted(pdf) {
+    return []
+  }
+  let values : Result[
+    (
+      @pdfcryptprimitives.Encryption,
+      String,
+      String,
+      Int32,
+      String,
+      String?,
+      String?,
+    ),
+    Error,
+  ] = try @pdfcrypt.PdfCrypt::new().get_encryption_values(pdf) |> Ok catch {
+    e => Err(e)
+  }
+  match values {
+    Ok((_, _, _, p, _, _, _)) => @pdfcrypt.PdfCrypt::new().banlist_of_p(p)
+    Err(_) => []
+  }
+}
+
+///|
+/// Check if input is linearized.
+pub fn PdfRead::is_linearized(self : PdfRead, input : @pdfio.Input) -> Bool {
+  try {
+    let _ = read_header(self, input)
+    let lexemes = @pdfsyntax.lex_dictionary(false, input)
+    let (_, parsed) = @pdfsyntax.parse(lexemes, failure_is_ok=true)
+    match @pdf.Pdf::empty().lookup_direct("/Linearized", parsed) {
+      Some(Integer(_)) | Some(Real(_)) => true
+      _ => false
+    }
+  } catch {
+    _ => false
+  }
+}
+
+///|
+/// Read a PDF header.
+fn read_header(ctx : PdfRead, input : @pdfio.Input) -> (Int32, Int32) raise {
+  fn get8chars(input : @pdfio.Input) -> Array[Char] {
+    let out = Array(capacity=8)
+    let mut ok = true
+    let mut i = 0
+    while ok && i < 8 {
+      match (input.input_char)() {
+        Some(ch) => out.push(ch)
+        None => ok = false
+      }
+      i = i + 1
+    }
+    if ok {
+      out
+    } else {
+      []
+    }
+  }
+
+  fn digits_to_int(digits : Array[Char]) -> Int32 {
+    let mut value = 0
+    for d in digits {
+      value = value * 10 + (d.to_int() - '0')
+    }
+    value
+  }
+
+  let mut pos = 0
+  while pos <= 1024 {
+    (input.seek_in)(pos)
+    let chars = get8chars(input)
+    match chars {
+      ['%', 'P', 'D', 'F', '-', major_char, '.', minor_char] => {
+        if !(major_char is ('0'..<='9')) {
+          return (2, 0)
+        }
+        let minor_digits = []
+        if minor_char is ('0'..<='9') {
+          minor_digits.push(minor_char)
+        }
+        if minor_digits.length() == 0 {
+          let message = @pdf.input_pdferror(input, "Malformed PDF header")
+          raise @pdf.PdfError::Msg(message)
+        }
+        if ctx.read_debug {
+          (ctx.logger)("setting offset to \{pos}\n")
+        }
+        (input.set_offset)(pos)
+        return (major_char.to_int() - '0', digits_to_int(minor_digits))
+      }
+      _ => ()
+    }
+    pos = pos + 1
+  }
+  (2, 0)
+}

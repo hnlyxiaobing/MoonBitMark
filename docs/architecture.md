@@ -126,7 +126,8 @@ OCR 是横切能力，不直接绑死在 CLI 或单个格式里，而是通过 `
 ### PDF
 
 - PDF 管线拆分为 route、extract、normalize、structure、assemble 和 diagnostics。
-- 默认路径使用 registry 版 `bobzhang/mbtpdf@0.2.0`（不再内联 vendored 副本）。
+- 默认路径使用内联的 `third_party/mbtpdf` 最小子集（上游 `bobzhang/mbtpdf@0.2.0` 的
+  必要包，已移除测试与 async 依赖并修复最新工具链下的 `StringBuilder` 级联表达式报错）。
 - 原生抽取使用项目内的词距感知抽取器（`src/formats/pdf/extract_spacing_native.mbt`），
   将 TJ 位移与 Td 水平移动物化为词间空格。
 - 必要时可以走 Python bridge fallback。
@@ -140,7 +141,7 @@ OCR 是横切能力，不直接绑死在 CLI 或单个格式里，而是通过 `
 | --- | --- | --- |
 | TXT / CSV / JSON / HTML / DOCX / PPTX / XLSX / EPUB 容器解析 | 纯 MoonBit | 无 |
 | DOC / WPS 二进制解析 | 纯 MoonBit（`src/ole2/` + `src/formats/doc/`，不使用 libzip/xml） | 无 |
-| PDF 提取 | MoonBit 包 | registry 依赖 `bobzhang/mbtpdf@0.2.0`（wasm-gc 门控要求不得引入其 `io/pdfiofs` 系 fs 适配包） |
+| PDF 提取 | 纯 MoonBit（内联 `third_party/mbtpdf` 最小组件） | 无外部依赖；不包含上游 `io/pdfiofs` 系 fs 适配包以保持 wasm-gc 门控 |
 | PDF fallback | 可选 bridge | `python scripts/pdf/bridge.py` |
 | OCR | 可选 bridge | `python scripts/ocr/bridge.py`，backend 为 `mock`、`tesseract` 或 `auto` |
 | MCP STDIO / HTTP | 本地服务 | 无额外运行时，但受环境变量限制 |

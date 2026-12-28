@@ -22,8 +22,9 @@
   `parse_int` / `parse_double`（相关 API 已迁至 `@string`）。本仓库内能通过是因为
   `moon.work` 曾把 mbtpdf 重定向到打过补丁的 `third_party/mbtpdf`，消费者拿不到该重定向。
 - 现状：**0.4.4 起已把 `third_party/mbtpdf` 内联进本模块**并重写导入路径，不再依赖
-  registry 版 mbtpdf；消费者侧 `moon check --target native` 为 0 error / 0 warning，
-  且可实际完成 PDF → Markdown 转换。
+  registry 版 mbtpdf；0.6.0 起改为内联**最小组件子集**（132 个源文件，移除测试文件与
+  上游 async 适配依赖），同时移除 `moonbitlang/async@0.22.7` 外部依赖；消费者侧
+  `moon check --target native` 为 0 error / 0 warning，且可实际完成 PDF → Markdown 转换。
 - 处置限制：mooncakes 不提供模块所有者自助 yank 单个版本的能力。CLI 只有
   `moon deprecate`，它作用于整个模块的所有版本（`--reason` 标记 / `--undo` 撤销），
   会把 0.4.4 一起标记，且官方文档明确说明"Deprecation does not affect version
@@ -81,10 +82,13 @@ vswhere → 常见安装路径枚举的顺序探测 vcvars64，并在加载后�
 - 上游 mbtpdf 问题：含重复 object 定义的 PDF（如 `code_and_formula.pdf`）页树
   遍历会丢页（第 2 页"Formula"一节缺失），导致该 case 的 `text_order` 暂未启用；
   修复需上游处理，见 `docs/archive/solution_plan_2026-08-12.md` 第 1 节 M4。
-  自迁移后本仓库依赖 registry `bobzhang/mbtpdf@0.2.0`（vendored 副本已于
-  迁移时删除），该遍历行为在 0.2.0 上是否已修复尚未单独验证（全量 `moon test`
-  通过，但不含该 eval case 的 text_order 断言）。触发条件：
-  上游修复该遍历问题并发布新版本，或本仓库 pin/fork 上游修补。
+  0.6.0 起本仓库重新内联 `third_party/mbtpdf` 最小子集（源自上游
+  `bobzhang/mbtpdf@0.2.0`）：因为 0.2.0 的 `text/pdftext/write.mbt` 在最新工具链下
+  触发 `StringBuilder` 级联表达式隐式忽略编译错误（E4139），且上游仍声明
+  `moonbitlang/async` 依赖，无法满足移除外部 async 依赖的要求。内联副本已修复该处
+  表达式报错并移除 async 声明；上游遍历行为本身未改动，该 eval case 的 text_order
+  仍未启用。触发条件：上游修复遍历问题与编译错误并发布新版本，且本仓库考虑切回
+  registry 依赖。
 
 ## EPUB HTML 兜底路径的媒体元素处理
 

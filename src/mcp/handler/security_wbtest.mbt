@@ -258,7 +258,7 @@ async test "verify_mcp_real_path rejects a junction that escapes the roots" {
       Err(message) =>
         inspect(message.contains("after symlink resolution"), content="true")
     }
-    @fs.rmdir(link) catch {
+    @fs.remove(link) catch {
       _ => ()
     }
   }
@@ -286,7 +286,7 @@ async test "verify_mcp_real_path rejects a junction that escapes the roots (stri
     Err(message) =>
       inspect(message.contains("after symlink resolution"), content="true")
   }
-  @fs.rmdir(link) catch {
+  @fs.remove(link) catch {
     _ => ()
   }
 }

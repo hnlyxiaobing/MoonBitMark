@@ -2,14 +2,12 @@ import {
   "hnlyxiaobing/moonbitmark/src/ast",
   "hnlyxiaobing/moonbitmark/src/capabilities/ocr",
   "hnlyxiaobing/moonbitmark/src/semantic",
-  "moonbitlang/async",
-  "moonbitlang/async/fs",
-  "moonbitlang/core/buffer",
+  "moonbitlang/core/async/fs",
   "moonbitlang/core/debug",
   "moonbitlang/core/encoding/utf8",
 }
 
-warnings = "-29-67" // -67: file_io_native 非 Windows 分支为纯同步实现，为保持跨平台 async 签名一致保留 async 标记
+warnings = "-29-67" // -29/-67: 平台专属文件与跨平台 async 签名保留
 
 options(
   "native-stub": [ "file_ffi_native.c" ],

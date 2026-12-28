@@ -43,22 +43,19 @@ pub async fn McpHttpServer::new(config : McpHttpServerConfig) -> McpHttpServer {
 
 ///|
 pub async fn McpHttpServer::run(self : McpHttpServer) -> Unit {
-  self.server.run_forever((request, body, conn) => {
-    self.handle_request(request, body, conn)
-  })
+  self.server.run_forever((request, conn) => self.handle_request(request, conn))
 }
 
 ///|
 async fn McpHttpServer::handle_request(
   self : McpHttpServer,
-  request : @async_http.Request,
-  body : &@io.Reader,
+  request : @async_http.RequestHeader,
   conn : @async_http.ServerConnection,
 ) -> Unit {
   match (request.meth, request.path) {
     (Get, "/healthz") =>
       send_json_response(conn, 200, "OK", "{\"status\":\"ok\"}")
-    (Post, "/mcp") => self.handle_mcp_request(body, conn)
+    (Post, "/mcp") => self.handle_mcp_request(conn)
     (_, "/healthz") => send_method_not_allowed(conn, "GET")
     (_, "/mcp") => send_method_not_allowed(conn, "POST")
     _ => send_plain_response(conn, 404, "Not Found", "Not Found")
@@ -68,20 +65,21 @@ async fn McpHttpServer::handle_request(
 ///|
 async fn McpHttpServer::handle_mcp_request(
   self : McpHttpServer,
-  body : &@io.Reader,
   conn : @async_http.ServerConnection,
 ) -> Unit {
-  let payload = body.read_all().text() catch {
-      err => {
-        send_jsonrpc_response(
-          conn,
-          400,
-          "Bad Request",
-          invalid_request_response("Invalid request body: " + err.to_string()),
-        )
-        return
-      }
+  let payload = conn.text.read_all() catch {
+    err => {
+      send_jsonrpc_response(
+        conn,
+        400,
+        "Bad Request",
+        invalid_request_response(
+          "Invalid request body: " + @debug.to_string(err),
+        ),
+      )
+      return
     }
+  }
 
   let response = self.dispatcher.handle_jsonrpc_request(payload)
   match response {
@@ -141,10 +139,9 @@ async fn send_json_response(
   reason : String,
   body : String,
 ) -> Unit {
-  conn
-  ..send_response(status_code, reason, extra_headers=json_headers())
-  ..write(body)
-  .end_response()
+  conn.send_response(status_code, reason, extra_headers=json_headers())
+  conn.text.write(body)
+  conn.end_response()
 }
 
 ///|
@@ -154,16 +151,15 @@ async fn send_plain_response(
   reason : String,
   body : String,
 ) -> Unit {
-  conn
-  ..send_response(
+  conn.send_response(
     status_code,
     reason,
     extra_headers=Map::from_array([
       ("Content-Type", "text/plain; charset=utf-8"),
     ]),
   )
-  ..write(body)
-  .end_response()
+  conn.text.write(body)
+  conn.end_response()
 }
 
 ///|
@@ -171,13 +167,19 @@ async fn send_method_not_allowed(
   conn : @async_http.ServerConnection,
   allow : String,
 ) -> Unit {
-  conn
-  ..send_response(405, "Method Not Allowed", extra_headers={
-    "Allow": allow,
-    "Content-Type": "text/plain; charset=utf-8",
-  })
-  ..write("Method Not Allowed")
-  .end_response()
+  conn.send_response(
+    405,
+    "Method Not Allowed",
+    extra_headers=Map::from_array([
+      (@async_http.CaseInsensitiveString("Allow"), allow),
+      (
+        @async_http.CaseInsensitiveString("Content-Type"),
+        "text/plain; charset=utf-8",
+      ),
+    ]),
+  )
+  conn.text.write("Method Not Allowed")
+  conn.end_response()
 }
 
 ///|

@@ -7,6 +7,5 @@ pub async fn resolve_bridge_script(
   relative_path : String,
   env_var : String,
 ) -> BridgeScriptResolution {
-  @async.pause()
   NotFound(relative_path~, env_var~)
 }

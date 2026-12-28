@@ -1,0 +1,39 @@
+// Generated file, DON'T EDIT IT
+package "hnlyxiaobing/moonbitmark/third_party/mbtpdf/syntax/pdftoken"
+
+import {
+  "hnlyxiaobing/moonbitmark/third_party/mbtpdf/core/pdf",
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(@debug.Debug)
+pub(all) enum Token {
+  LexNull
+  LexBool(Bool)
+  LexInt(Int32)
+  LexReal(Double)
+  LexString(String)
+  LexName(String)
+  LexLeftSquare
+  LexRightSquare
+  LexLeftDict
+  LexRightDict
+  LexStream(@pdf.Stream)
+  LexEndStream
+  LexObj
+  LexEndObj
+  LexR
+  LexComment(String)
+  StopLexing
+  LexNone
+}
+pub fn Token::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits

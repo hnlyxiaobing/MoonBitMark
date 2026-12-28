@@ -1,9 +1,15 @@
 import {
-  "moonbitlang/async",
-  "moonbitlang/async/fs",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/debug",
 }
 
-warnings = "-29"
+import {
+  "moonbitlang/core/async",
+} for "wbtest"
+
+// -29/-67: 平台专属文件与跨平台 async 签名保留
+
+warnings = "-29-67"
 
 options(
   targets: {

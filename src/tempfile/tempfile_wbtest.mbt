@@ -15,8 +15,8 @@ async test "create_unique_file never reuses a path" {
   let second = create_unique_file(base, ".txt", b"two")
   assert_eq(first, base + ".txt")
   assert_eq(second, base + "-1.txt")
-  assert_eq(@fs.read_file(first).text(), "one")
-  assert_eq(@fs.read_file(second).text(), "two")
+  assert_eq(@fs.read_text(first), "one")
+  assert_eq(@fs.read_text(second), "two")
   ignore(@fs.remove(first) catch { _ => () })
   ignore(@fs.remove(second) catch { _ => () })
 }
@@ -33,8 +33,8 @@ async test "reserve_unique_path claims distinct empty files" {
   assert_eq(second, base + "-1.json")
   assert_true(@fs.exists(first))
   assert_true(@fs.exists(second))
-  assert_eq(@fs.read_file(first).text(), "")
-  assert_eq(@fs.read_file(second).text(), "")
+  assert_eq(@fs.read_text(first), "")
+  assert_eq(@fs.read_text(second), "")
   ignore(@fs.remove(first) catch { _ => () })
   ignore(@fs.remove(second) catch { _ => () })
 }

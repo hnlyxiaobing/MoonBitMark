@@ -2,9 +2,7 @@
 
 ///|
 async fn write_probe_exe(path : String) -> Unit {
-  let file = @fs.open(path, mode=WriteOnly, create_mode=@fs.CreateOrTruncate)
-  file.write(b"x")
-  file.close()
+  @fs.write_binary(path, b"x")
 }
 
 ///|

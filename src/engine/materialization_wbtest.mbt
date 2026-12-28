@@ -14,8 +14,8 @@ async test "bytes inputs with the same name materialize to distinct files" {
     @core.InspectSourceDocument,
   )
   assert_true(first.file_path != second.file_path)
-  assert_eq(@fs.read_file(first.file_path).text(), "first")
-  assert_eq(@fs.read_file(second.file_path).text(), "second")
+  assert_eq(@fs.read_text(first.file_path), "first")
+  assert_eq(@fs.read_text(second.file_path), "second")
   cleanup_materialized_input(first)
   cleanup_materialized_input(second)
   assert_false(@fs.exists(first.file_path))

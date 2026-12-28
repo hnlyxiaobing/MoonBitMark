@@ -985,14 +985,7 @@ async fn file_size_bytes(input : String) -> Int32? {
   if is_url_input(input) {
     None
   } else {
-    let file = @fs.open(input, mode=ReadOnly) catch { _ => return None }
-    let size = file.size() catch {
-      _ => {
-        file.close()
-        return None
-      }
-    }
-    file.close()
+    let size = @fs.file_size(input) catch { _ => return None }
     if size > 2147483647 {
       Some(2147483647)
     } else {
@@ -3392,19 +3385,22 @@ async fn run_compare_with_baseline_script(
     "PYTHONUTF8": "1",
     "PYTHONIOENCODING": "utf-8",
   }
-  let (exit_code, stdout, stderr) = @process.collect_output(
+  let result = @process.run(
     "python",
     args,
     extra_env=env,
     inherit_env=true,
     cwd=repo_root,
+    stdout=Collect,
+    stderr=Collect,
   ) catch {
     err => return Err("Error running baseline script: " + err.to_string())
   }
-  let stdout_text = stdout.text() catch {
+  let exit_code = result.exit_code
+  let stdout_text = result.stdout_text() catch {
     err => return Err("Error decoding baseline output: " + err.to_string())
   }
-  let stderr_text = stderr.text() catch { _ => "" }
+  let stderr_text = result.stderr_text() catch { _ => "" }
   if exit_code != 0 {
     let detail = if stderr_text.trim() != "" {
       stderr_text.trim().to_owned()

@@ -1,0 +1,37 @@
+// Generated file, DON'T EDIT IT
+package "hnlyxiaobing/moonbitmark/third_party/mbtpdf/font/pdfglyphlist"
+
+// Values
+pub let name_to_dingbats : Array[(String, Int32)]
+
+pub let name_to_macexpert : Array[(String, Int32)]
+
+pub let name_to_macroman : Array[(String, Int32)]
+
+pub let name_to_pdf : Array[(String, Int32)]
+
+pub let name_to_pdf_hashes : Map[String, Int32]
+
+pub let name_to_standard : Array[(String, Int32)]
+
+pub let name_to_symbol : Array[(String, Int32)]
+
+pub let name_to_win : Array[(String, Int32)]
+
+pub let reverse_name_to_pdf_hashes : Map[Int32, String]
+
+// Errors
+
+// Types and methods
+pub struct PdfGlyphList {
+  unit : Unit
+}
+pub fn PdfGlyphList::glyph_hashes(Self) -> Map[String, Array[Int32]] raise
+pub fn PdfGlyphList::glyphlist_src(Self) -> Array[Byte]
+pub fn PdfGlyphList::glyphmap(Self) -> Array[(String, Array[Int32])] raise
+pub fn PdfGlyphList::new() -> Self
+pub fn PdfGlyphList::reverse_glyph_hashes(Self) -> Map[Array[Int32], String] raise
+
+// Type aliases
+
+// Traits

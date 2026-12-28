@@ -1,5 +1,4 @@
 import {
-  "moonbitlang/async",
   "moonbitlang/core/env",
   "moonbitlang/core/string",
   "hnlyxiaobing/moonbitmark/src/mcp/transport/http" @mcp_http,

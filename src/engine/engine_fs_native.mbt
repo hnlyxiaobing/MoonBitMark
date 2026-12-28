@@ -1,8 +1,6 @@
 ///|
 async fn write_asset_file(path : String, bytes : Bytes) -> Bool {
-  let file = @fs.open(path, mode=WriteOnly, create_mode=@fs.CreateOrTruncate)
-  file.write(bytes)
-  file.close()
+  @fs.write_binary(path, bytes)
   true
 }
 

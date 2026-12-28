@@ -1,0 +1,7 @@
+import {
+  "hnlyxiaobing/moonbitmark/third_party/mbtpdf/codec/pdfflate",
+  "hnlyxiaobing/moonbitmark/third_party/mbtpdf/core/pdf",
+  "hnlyxiaobing/moonbitmark/third_party/mbtpdf/core/pdfio",
+}
+
+warnings = "-all"

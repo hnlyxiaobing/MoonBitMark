@@ -1,0 +1,137 @@
+// Generated file, DON'T EDIT IT
+package "hnlyxiaobing/moonbitmark/third_party/mbtpdf/font/pdffont"
+
+import {
+  "hnlyxiaobing/moonbitmark/third_party/mbtpdf/core/pdf",
+  "hnlyxiaobing/moonbitmark/third_party/mbtpdf/core/pdftransform",
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(@debug.Debug)
+pub(all) struct CIDSystemInfo {
+  registry : String
+  ordering : String
+  supplement : Int32
+}
+pub fn CIDSystemInfo::to_repr(Self) -> @debug.Repr
+
+#derive(@debug.Debug)
+pub(all) enum CMapEncoding {
+  Predefined(String)
+  CMap(Int32)
+}
+pub fn CMapEncoding::to_repr(Self) -> @debug.Repr
+
+pub(all) struct CompositeCIDFont {
+  cid_system_info : CIDSystemInfo
+  cid_basefont : String
+  cid_fontdescriptor : FontDescriptor
+  cid_widths : Array[(Int32, Double)]
+  cid_default_width : Int32
+}
+
+pub(all) enum Encoding {
+  ImplicitInFontFile
+  StandardEncoding
+  MacRomanEncoding
+  WinAnsiEncoding
+  MacExpertEncoding
+  CustomEncoding(Encoding, Array[(String, Int32)])
+  FillUndefinedWithStandard(Encoding)
+}
+pub fn Encoding::reverse_table(Self) -> Map[String, Int32]
+pub fn Encoding::table(Self) -> Map[Int32, String]
+pub fn Encoding::to_string(Self) -> String
+
+pub(all) enum Font {
+  StandardFont(StandardFont, Encoding)
+  SimpleFont(SimpleFont)
+  CIDKeyedFont(String, CompositeCIDFont, CMapEncoding)
+}
+pub fn Font::to_string(Self) -> String
+
+pub(all) struct FontDescriptor {
+  ascent : Double
+  descent : Double
+  avgwidth : Double
+  maxwidth : Double
+  flags : Int32
+  fontbbox : (Double, Double, Double, Double)
+  italicangle : Double
+  capheight : Double
+  xheight : Double
+  stemv : Double
+  fontfile : FontFile?
+  charset : Array[String]?
+  tounicode : Map[Int32, String]?
+  tounicode_bytes : Map[String, String]?
+}
+
+#derive(@debug.Debug)
+pub(all) enum FontFile {
+  FontFile(Int32)
+  FontFile2(Int32)
+  FontFile3(Int32)
+}
+pub fn FontFile::to_repr(Self) -> @debug.Repr
+
+pub(all) struct SimpleFont {
+  fonttype : SimpleFontType
+  basefont : String
+  firstchar : Int32
+  lastchar : Int32
+  widths : Array[Int32]
+  fontdescriptor : FontDescriptor?
+  fontmetrics : Array[Double]?
+  encoding : Encoding
+}
+pub fn SimpleFont::to_string(Self) -> String
+
+pub(all) enum SimpleFontType {
+  Type1
+  MMType1
+  Type3(Type3Glyphs)
+  Truetype
+}
+pub fn SimpleFontType::to_string(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum StandardFont {
+  TimesRoman
+  TimesBold
+  TimesItalic
+  TimesBoldItalic
+  Helvetica
+  HelveticaBold
+  HelveticaOblique
+  HelveticaBoldOblique
+  Courier
+  CourierBold
+  CourierOblique
+  CourierBoldOblique
+  Symbol
+  ZapfDingbats
+}
+pub fn StandardFont::equal(Self, Self) -> Bool
+pub fn StandardFont::not_equal(Self, Self) -> Bool
+pub fn StandardFont::to_repr(Self) -> @debug.Repr
+pub fn StandardFont::to_string(Self) -> String
+
+pub(all) struct Type3Glyphs {
+  fontbbox : (Double, Double, Double, Double)
+  fontmatrix : @pdftransform.TransformMatrix
+  charprocs : Array[(String, @pdf.PdfObject)]
+  type3_resources : @pdf.PdfObject
+}
+
+// Type aliases
+pub type Differences = Array[(String, Int32)]
+
+pub type FontMetrics = Array[Double]
+
+// Traits

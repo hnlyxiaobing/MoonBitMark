@@ -70,7 +70,7 @@ async fn store_document_resource_at_base_id(
         "Failed to write document metadata " +
         meta_path +
         ": " +
-        err.to_string(),
+        @debug.to_string(err),
       )
     }
   }
@@ -432,9 +432,7 @@ async fn write_document_meta(
     "mime_type: " + sanitize_meta_value(optional_string(mime_type)),
     "byte_size: " + byte_size.to_string(),
   ]
-  let file = @fs.open(path, mode=WriteOnly, create_mode=@fs.CreateOrTruncate)
-  file.write(@utf8.encode(lines.join("\n") + "\n"))
-  file.close()
+  @fs.write_text(path, lines.join("\n") + "\n")
 }
 
 ///|
